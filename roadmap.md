@@ -9,9 +9,9 @@
 - [x] Verify the study-material flow and save changes.
 # Persistent student records
 
-- [ ] Connect private student records and real sign-in.
-- [ ] Save reading progress and per-material notes.
-- [ ] Save scored quiz attempts and show real dashboard history.
-- [ ] Test persistence, privacy, and returning-student flow.
+- [x] Connect private student records and real sign-in.
+- [x] Save reading progress and per-material notes.
+- [x] Save scored quiz attempts and show real dashboard history.
+- [x] Test persistence, privacy, and returning-student flow.
 
-- [ ] Include editable student name and student ID profiles.
+- [x] Include editable student name and student ID profiles.
