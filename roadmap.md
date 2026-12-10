@@ -3,7 +3,7 @@
 - [x] Add searchable starter study materials with reading and downloads.
 - [x] Add four uploaded presentations and the assessment archive, including its three PDFs.
 - [x] Add the seven attached ABB/RAPID, OmniCore, ArcWare, welding and 3D-printing documents.
-- [ ] Add any further files — waiting for the user to attach them.
+- [ ] Add additional autonomous-robot study materials — waiting for the user to attach them.
 - [x] Verify uploaded-material reading and original downloads.
 - [x] Verify the seven additional documents.
 - [x] Verify the study-material flow and save changes.
@@ -28,3 +28,7 @@
 - [x] Verify owner-only saved data and sign-out cache clearing.
 - [x] Focus subjects and study content on industrial robots, cobots and autonomous robots.
 - [x] Verify real student flow and privacy.
+
+# Publish updated robotics portal
+
+- [x] Complete pre-publication security checks for the updated library and secure student sign-in.
