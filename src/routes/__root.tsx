@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
@@ -32,7 +33,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
 
@@ -72,18 +73,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
+      { title: "Tayari Jeet Ki" },
       { name: "description", content: "A learning companion app for technical education, offering study materials and practice tests." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
+      { property: "og:title", content: "Tayari Jeet Ki" },
       { property: "og:description", content: "A learning companion app for technical education, offering study materials and practice tests." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Lovable App" },
+      { name: "twitter:title", content: "Tayari Jeet Ki" },
       { name: "twitter:description", content: "A learning companion app for technical education, offering study materials and practice tests." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1dcfccb1-5994-4cf8-acd9-fe24235fb75a/id-preview-02f5bd51--6cdd67fd-78d9-4f52-8878-48d5305d6920.lovable.app-1779430183365.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1dcfccb1-5994-4cf8-acd9-fe24235fb75a/id-preview-02f5bd51--6cdd67fd-78d9-4f52-8878-48d5305d6920.lovable.app-1779430183365.png" },
     ],
     links: [
       {

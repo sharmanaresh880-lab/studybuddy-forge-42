@@ -142,3 +142,18 @@
     color: var(--color-foreground);
   }
 }
+
+/* Match the portal's established dark surfaces for its study tools. */
+.study-library {
+  --background: oklch(0.16 0.03 265);
+  --foreground: oklch(0.98 0.003 250);
+  --card: oklch(0.21 0.035 265);
+  --primary: oklch(0.75 0.17 55);
+  --primary-foreground: oklch(0.16 0.03 265);
+  --muted-foreground: oklch(0.76 0.025 250);
+  --border: oklch(0.78 0.1 210 / 24%);
+  --input: oklch(0.78 0.1 210 / 30%);
+  --accent: oklch(0.3 0.055 210);
+  --accent-foreground: oklch(0.98 0.003 250);
+  --ring: oklch(0.78 0.1 210);
+}

@@ -7,7 +7,6 @@ import {
   ClipboardCheck,
   BarChart3,
   Upload,
-  Plus,
   Star,
   Lock,
   User,
@@ -16,10 +15,12 @@ import {
   Highlighter,
   Eye,
   Search,
-  Layers,
+  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { StudyLibrary } from "@/components/study-library";
+import { additionalStudyMaterials, downloadStudyMaterial, type StudyMaterial as Book } from "@/lib/study-materials";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,6 +31,10 @@ export const Route = createFileRoute("/")({
         content:
           "Bookshelf, question bank, flash cards, mock tests and reports for industrial training students.",
       },
+      { property: "og:title", content: "Tayari Jeet Ki — Study Materials & Practice" },
+      { property: "og:description", content: "Read and download industrial training revision notes across 20 subjects, then practice with question banks and mock tests." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: TayariJeetKi,
@@ -60,22 +65,11 @@ const subjects = [
 
 const defaultPassword = "student@123";
 
-type Book = {
-  id: string;
-  subject: string;
-  type: string;
-  title: string;
-  author: string;
-  pages: number;
-  tags: string[];
-  content: string;
-};
-
 const preloadedBooks: Book[] = [
   {
     id: "pdf-001",
     subject: "Industrial Automation Basics",
-    type: "PDF",
+    type: "Notes",
     title: "Book 1: Industrial Automation Basics",
     author: "Tayari Jeet Ki Repository",
     pages: 42,
@@ -94,7 +88,7 @@ Important topics:
   {
     id: "pdf-002",
     subject: "Robotics in Manufacturing",
-    type: "PDF",
+    type: "Notes",
     title: "Book 2: Robotics in Manufacturing",
     author: "Tayari Jeet Ki Repository",
     pages: 55,
@@ -113,7 +107,7 @@ Important topics:
   {
     id: "pdf-003",
     subject: "Lean Manufacturing",
-    type: "PDF",
+    type: "Notes",
     title: "Book 3: Lean Manufacturing Quick Guide",
     author: "Tayari Jeet Ki Repository",
     pages: 36,
@@ -129,6 +123,7 @@ Important topics:
 4. Value stream mapping helps identify value-added and non-value-added steps.
 5. Standard work improves consistency and training quality.`,
   },
+  ...additionalStudyMaterials,
 ];
 
 type Question = {
@@ -189,7 +184,7 @@ function TayariJeetKi() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [password, setPassword] = useState("");
   const [active, setActive] = useState("Bookshelf");
-  const [selectedBook, setSelectedBook] = useState<Book>(preloadedBooks[0]);
+  const [selectedBook, setSelectedBook] = useState<Book | undefined>(preloadedBooks[0]);
   const [highlight, setHighlight] = useState(
     "PLC scan cycle and robot TCP are important revision topics.",
   );
@@ -204,7 +199,7 @@ function TayariJeetKi() {
   const [answers, setAnswers] = useState<Record<number, boolean>>({});
 
   const selectedQuestions = useMemo(
-    () => questionBank.filter((q) => q.bookId === selectedBook.id),
+    () => questionBank.filter((q) => q.bookId === selectedBook?.id),
     [selectedBook],
   );
   const score = Object.values(answers).filter(Boolean).length;
@@ -279,7 +274,7 @@ function TayariJeetKi() {
       </header>
 
       <div className="max-w-7xl mx-auto px-6 py-6 grid md:grid-cols-[240px_1fr] gap-6">
-        <aside className="bg-[#0b1020] border border-cyan-400/10 rounded-2xl p-3 h-fit sticky top-24">
+        <aside className="bg-[#0b1020] border border-cyan-400/10 rounded-2xl p-3 h-fit md:sticky md:top-24">
           {nav.map((item) => (
             <button
               key={item}
@@ -295,40 +290,15 @@ function TayariJeetKi() {
           ))}
         </aside>
 
-        <main className="space-y-5">
+        <main className="min-w-0 space-y-5">
           {active === "Bookshelf" && (
-            <section className="grid md:grid-cols-2 gap-5">
-              <Panel title="Upload Material" icon={<Upload />}>
-                <div className="border-2 border-dashed border-cyan-400/40 rounded-2xl p-8 text-center bg-black/20">
-                  <Upload className="mx-auto text-cyan-300 mb-3" />
-                  <p className="font-semibold">Upload learning material</p>
-                  <p className="text-sm text-slate-400 mt-1">
-                    Repository format: Subject → Book / Paper / Report / Notes → File
-                  </p>
-                  <Button className="mt-4 bg-orange-500 hover:bg-orange-600">
-                    <Plus size={16} className="mr-1" /> Add Material
-                  </Button>
-                </div>
-              </Panel>
-              <Panel title="Subjects" icon={<Layers />}>
-                <div className="grid grid-cols-2 gap-2 max-h-96 overflow-auto pr-1">
-                  {subjects.map((s) => (
-                    <div
-                      key={s}
-                      className="text-sm px-3 py-2 rounded-lg bg-[#11182b] border border-cyan-400/10"
-                    >
-                      {s}
-                    </div>
-                  ))}
-                </div>
-              </Panel>
-            </section>
+            <StudyLibrary materials={preloadedBooks} subjects={subjects} onRead={(book) => { setSelectedBook(book); setActive("View Books"); }} />
           )}
 
-          {active === "View Books" && (
-            <section className="grid md:grid-cols-[300px_1fr] gap-5">
+          {active === "View Books" && selectedBook && (
+            <section className="grid xl:grid-cols-[260px_minmax(0,1fr)] gap-5">
               <Panel title="Books" icon={<BookOpen />}>
-                <div className="space-y-2">
+                <div className="max-h-96 space-y-2 overflow-y-auto">
                   {preloadedBooks.map((book) => (
                     <button
                       key={book.id}
@@ -341,13 +311,17 @@ function TayariJeetKi() {
                     >
                       <p className="font-semibold text-sm">{book.title}</p>
                       <p className="text-xs text-slate-400 mt-1">
-                        {book.subject} • {book.pages} pages • {book.type}
+                        {book.subject} • {book.type}
                       </p>
                     </button>
                   ))}
                 </div>
               </Panel>
               <Panel title={selectedBook.title} icon={<Eye />}>
+                <div className="study-library mb-4 flex flex-wrap gap-2">
+                  <Button variant="outline" onClick={() => setActive("Bookshelf")}><BookOpen /> Back to materials</Button>
+                  <Button onClick={() => downloadStudyMaterial(selectedBook)}><Download /> Download notes</Button>
+                </div>
                 <div className="flex flex-wrap gap-2 mb-4">
                   {selectedBook.tags.map((t) => (
                     <span
@@ -501,7 +475,7 @@ function TayariJeetKi() {
           {active === "My Dashboard" && (
             <section className="space-y-5">
               <div className="grid md:grid-cols-4 gap-4">
-                <Stat icon={<BookOpen />} label="Books in Bookshelf" value="3" />
+                <Stat icon={<BookOpen />} label="Books in Bookshelf" value={String(preloadedBooks.length)} />
                 <Stat icon={<Brain />} label="Questions Bank" value={String(questionBank.length)} />
                 <Stat icon={<ClipboardCheck />} label="Mock Tests Created" value="4" />
                 <Stat icon={<Trophy />} label="Best Score" value="82%" />
