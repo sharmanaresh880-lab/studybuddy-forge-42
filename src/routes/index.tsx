@@ -20,6 +20,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { StudyLibrary } from "@/components/study-library";
+import { StudyMaterialReader } from "@/components/study-material-reader";
+import { importedStudyMaterials } from "@/lib/imported-study-materials";
 import { additionalStudyMaterials, downloadStudyMaterial, type StudyMaterial as Book } from "@/lib/study-materials";
 
 export const Route = createFileRoute("/")({
@@ -66,6 +68,7 @@ const subjects = [
 const defaultPassword = "student@123";
 
 const preloadedBooks: Book[] = [
+  ...importedStudyMaterials,
   {
     id: "pdf-001",
     subject: "Industrial Automation Basics",
@@ -320,7 +323,7 @@ function TayariJeetKi() {
               <Panel title={selectedBook.title} icon={<Eye />}>
                 <div className="study-library mb-4 flex flex-wrap gap-2">
                   <Button variant="outline" onClick={() => setActive("Bookshelf")}><BookOpen /> Back to materials</Button>
-                  <Button onClick={() => downloadStudyMaterial(selectedBook)}><Download /> Download notes</Button>
+                  {!selectedBook.originalFile && <Button onClick={() => downloadStudyMaterial(selectedBook)}><Download /> Download notes</Button>}
                 </div>
                 <div className="flex flex-wrap gap-2 mb-4">
                   {selectedBook.tags.map((t) => (
@@ -332,9 +335,7 @@ function TayariJeetKi() {
                     </span>
                   ))}
                 </div>
-                <pre className="whitespace-pre-wrap text-sm text-slate-200 bg-black/30 p-4 rounded-xl border border-cyan-400/10 font-sans">
-                  {selectedBook.content}
-                </pre>
+                <StudyMaterialReader key={selectedBook.id} material={selectedBook} />
                 <div className="mt-5">
                   <p className="text-sm text-orange-300 flex items-center gap-2 mb-2">
                     <Highlighter size={14} /> My Highlight Note

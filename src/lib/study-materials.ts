@@ -7,6 +7,10 @@ export type StudyMaterial = {
   pages: number;
   tags: string[];
   content: string;
+  description?: string;
+  originalFile?: { url: string; filename: string };
+  previewUrl?: string;
+  sections?: { title: string; content: string; imageUrl?: string }[];
 };
 
 type Lesson = { subject: string; tags: string[]; overview: string; points: string[]; example: string; question: string; answer: string };
@@ -153,10 +157,12 @@ export function filterStudyMaterials(materials: StudyMaterial[], search: string,
 }
 
 export function downloadStudyMaterial(material: StudyMaterial) {
-  const url = URL.createObjectURL(new Blob([material.content], { type: "text/plain;charset=utf-8" }));
+  const url = material.originalFile?.url ?? URL.createObjectURL(new Blob([material.content], { type: "text/plain;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${material.subject.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-notes.txt`;
+  link.download = material.originalFile?.filename ?? `${material.subject.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-notes.txt`;
+  document.body.appendChild(link);
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  link.remove();
+  if (!material.originalFile) setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

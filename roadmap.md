@@ -1,5 +1,9 @@
 # Study materials
 
 - [x] Add searchable starter study materials with reading and downloads.
-- [ ] Add the user's notes or PDFs — waiting for the user to attach the files.
+- [x] Add four uploaded presentations and the assessment archive, including its three PDFs.
+- [x] Add the seven attached ABB/RAPID, OmniCore, ArcWare, welding and 3D-printing documents.
+- [ ] Add any further files — waiting for the user to attach them.
+- [x] Verify uploaded-material reading and original downloads.
+- [x] Verify the seven additional documents.
 - [x] Verify the study-material flow and save changes.
