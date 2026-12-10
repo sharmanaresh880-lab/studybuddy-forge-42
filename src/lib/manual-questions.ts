@@ -1,9 +1,13 @@
 import { z } from 'zod';
 import type { StudyMaterial } from './study-materials';
+export const minimumSourcePages = 100;
+export const maximumSourcePages = 200;
+export const minimumQuestions = 100;
+export const maximumQuestions = 200;
 export const generationInput = z.object({
   id: z.string().uuid(), materialId: z.string().min(1), startPage: z.number().int().min(1), endPage: z.number().int().min(1),
-  count: z.number().int().min(1).max(10), format: z.enum(['MCQ', 'Q&A', 'Flash Card']), language: z.enum(['English', 'Hindi', 'Marathi']),
-}).refine(v => v.endPage >= v.startPage && v.endPage - v.startPage < 20, 'Select up to 20 consecutive pages.');
+  count: z.number().int().min(minimumQuestions).max(maximumQuestions), format: z.enum(['MCQ', 'Q&A', 'Flash Card']), language: z.enum(['English', 'Hindi', 'Marathi']),
+}).refine(v => v.endPage - v.startPage + 1 >= minimumSourcePages && v.endPage - v.startPage + 1 <= maximumSourcePages, 'Select 100–200 consecutive pages.');
 export const practiceQuestionSchema = z.object({
   question: z.string().min(5).max(2000), answer: z.string().min(1).max(3000), options: z.array(z.string().min(1).max(500)).max(4),
   explanation: z.string().min(1).max(3000), sourcePage: z.number().int().min(1), sourceQuote: z.string().min(10).max(1000),
@@ -11,9 +15,9 @@ export const practiceQuestionSchema = z.object({
 export type PracticeQuestion = z.infer<typeof practiceQuestionSchema>;
 export function manualPages(material: StudyMaterial, start: number, end: number) {
   if (!material.originalFile || !['PDF', 'PPTX'].includes(material.type) || !material.sections?.length) throw new Error('Choose an uploaded PDF or presentation.');
-  if (start < 1 || end < start || end > material.sections.length || end - start >= 20) throw new Error('Select up to 20 valid pages.');
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end > material.sections.length || end - start + 1 < minimumSourcePages || end - start + 1 > maximumSourcePages) throw new Error('Select 100–200 valid pages. Manuals shorter than 100 pages cannot supply a set.');
   const pages = material.sections.slice(start - 1, end).map((s, i) => ({ page: start + i, text: s.content }));
-  if (pages.reduce((n, p) => n + p.text.length, 0) > 80000) throw new Error('Select fewer pages; this section is too large.');
+  if (pages.reduce((n, p) => n + p.text.length, 0) > 1000000) throw new Error('This section is too large. Choose a different range of at least 100 pages.');
   if (pages.map(p => p.text).join('').trim().length < 100) throw new Error('These pages contain too little readable text. Choose another section.');
   return pages;
 }

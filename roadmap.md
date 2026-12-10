@@ -18,6 +18,9 @@
 
 # AI manual questions
 
+- [x] Require at least 100 source pages and 100 questions for new practice sets.
+- [x] Verify larger-set validation and student generation flow with 100 AI-generated questions, reload persistence and mobile checks.
+
 - [x] Generate grounded practice questions from selected uploaded manual pages through AI Gateway.
 - [x] Save and display generated questions in the student question bank.
 - [x] Verify live generation, citations, and persistence.

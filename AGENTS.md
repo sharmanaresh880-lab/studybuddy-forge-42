@@ -11,6 +11,7 @@
 
 - Generate manual practice sets only through an authenticated AI Gateway server function using bundled source pages; validate exact source quotes before saving owner-scoped sets.
 - Persist generation IDs and active status before inference, consume the SDK stream once, and never automatically replay uncertain AI outcomes; duplicate requests must read the saved job.
+- Share practice-set bounds between the generation form and server validation, and keep short originals readable but ineligible for oversized generation; this prevents mismatched limits and fabricated source pages.
 
 - Use the robotics-materials catalog for portal browsing and classify uploaded applications within the three robotics domains; retain all original files while excluding unrelated starter notes.
 - Centralize sign-out in the student-session provider, cancel identity-scoped reads before clearing their cache, and replace navigation history; student changes must never retain prior private screens.
