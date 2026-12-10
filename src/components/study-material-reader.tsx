@@ -3,8 +3,10 @@ import { ChevronLeft, ChevronRight, Download, FileText, Image, ExternalLink } fr
 import { Button } from "@/components/ui/button";
 import { downloadStudyMaterial, type StudyMaterial } from "@/lib/study-materials";
 
-export function StudyMaterialReader({ material }: { material: StudyMaterial }) {
-  const [index, setIndex] = useState(0);
+export function StudyMaterialReader({ material, pageIndex, onPageChange }: { material: StudyMaterial; pageIndex?: number; onPageChange?: (page: number) => void }) {
+  const [localIndex, setLocalIndex] = useState(0);
+  const index = pageIndex ?? localIndex;
+  const setIndex = (next: number) => { setLocalIndex(next); onPageChange?.(next); };
   const [view, setView] = useState("page");
   const sections = material.sections ?? [];
   const section = sections[index];

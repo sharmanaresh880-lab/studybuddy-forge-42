@@ -9,6 +9,8 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 
+import { StudentSessionProvider } from '@/components/student/student-session';
+
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -114,7 +116,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <StudentSessionProvider><Outlet /></StudentSessionProvider>
     </QueryClientProvider>
   );
 }

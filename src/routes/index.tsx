@@ -20,7 +20,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { StudyLibrary } from "@/components/study-library";
-import { StudyMaterialReader } from "@/components/study-material-reader";
+import type { User as StudentUser } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
+import { useStudentSession } from '@/components/student/student-session';
+import { StudentLogin } from '@/components/student/student-login';
+import { StudentMaterial } from '@/components/student/student-material';
+import { StudentQuiz } from '@/components/student/student-quiz';
+import { StudentDashboard } from '@/components/student/student-dashboard';
+import { StudentProfile } from '@/components/student/student-profile';
+import { useStudentRecords } from '@/components/student/use-student-records';
 import { importedStudyMaterials } from "@/lib/imported-study-materials";
 import { additionalStudyMaterials, downloadStudyMaterial, type StudyMaterial as Book } from "@/lib/study-materials";
 
@@ -65,7 +73,7 @@ const subjects = [
   "Additive Manufacturing",
 ];
 
-const defaultPassword = "student@123";
+
 
 const preloadedBooks: Book[] = [
   ...importedStudyMaterials,
@@ -184,13 +192,18 @@ function buildGeneratedItems({
 }
 
 function TayariJeetKi() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [password, setPassword] = useState("");
+  const { user, loading, error } = useStudentSession();
+  if (loading) return <div className="study-library min-h-screen bg-background p-8 text-foreground" role="status">Checking sign-in…</div>;
+  if (error) return <div className="study-library min-h-screen bg-background p-8 text-foreground"><p role="alert">{error}</p><Button onClick={() => window.location.reload()}>Retry</Button></div>;
+  if (!user) return <StudentLogin />;
+  return <StudentPortal key={user.id} user={user} />;
+}
+
+function StudentPortal({ user }: { user: StudentUser }) {
+  const records = useStudentRecords(user.id);
+  const [signoutError, setSignoutError] = useState('');
   const [active, setActive] = useState("Bookshelf");
   const [selectedBook, setSelectedBook] = useState<Book | undefined>(preloadedBooks[0]);
-  const [highlight, setHighlight] = useState(
-    "PLC scan cycle and robot TCP are important revision topics.",
-  );
   const [topic, setTopic] = useState("Robotics in Manufacturing");
   const [language, setLanguage] = useState("English");
   const [count, setCount] = useState<number | string>(5);
@@ -199,54 +212,17 @@ function TayariJeetKi() {
   const [generated, setGenerated] = useState<GenItem[]>(
     buildGeneratedItems({ topic, language, count, mode }),
   );
-  const [answers, setAnswers] = useState<Record<number, boolean>>({});
+
 
   const selectedQuestions = useMemo(
     () => questionBank.filter((q) => q.bookId === selectedBook?.id),
     [selectedBook],
   );
-  const score = Object.values(answers).filter(Boolean).length;
-
-  if (!loggedIn) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-[#070b18] via-[#0b1020] to-[#0a0f25] flex items-center justify-center p-4">
-        <Card className="w-full max-w-md bg-[#0b1020] border border-cyan-400/20 text-white rounded-2xl shadow-[0_0_60px_rgba(0,255,255,0.12)]">
-          <CardContent className="p-8">
-            <div className="text-center mb-6">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-cyan-400 mb-3">
-                <Lock className="text-white" />
-              </div>
-              <h1 className="text-2xl font-bold">Tayari Jeet Ki</h1>
-              <p className="text-sm text-slate-400">Student knowledge-check portal</p>
-            </div>
-            <label className="block mb-3">
-              <span className="text-sm text-slate-400 flex items-center gap-2">
-                <User size={14} /> Student ID
-              </span>
-              <input className="mt-1 w-full bg-black/30 border border-cyan-400/20 rounded-xl p-3 outline-none" placeholder="student01" />
-            </label>
-            <label className="block mb-2">
-              <span className="text-sm text-slate-400">Password</span>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter default password"
-                className="mt-1 w-full bg-black/30 border border-cyan-400/20 rounded-xl p-3 outline-none"
-              />
-            </label>
-            <p className="text-xs text-slate-500 mb-5">Default password: {defaultPassword}</p>
-            <Button
-              className="w-full bg-orange-500 hover:bg-orange-600"
-              onClick={() => setLoggedIn(password === defaultPassword)}
-            >
-              Sign in
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  if (records.isPending) return <div className="study-library min-h-screen bg-background p-8 text-foreground" role="status">Loading your study records…</div>;
+  if (records.isError || !records.data) return <div className="study-library min-h-screen bg-background p-8 text-foreground"><p role="alert">Unable to load your saved records.</p><Button onClick={() => void records.refetch()}>Retry</Button><Button variant="outline" onClick={() => void supabase.auth.signOut()}>Sign out</Button></div>;
+  const { materials, attempts, profile } = records.data;
+  const selectedRecord = materials.find(m => m.material_id === selectedBook?.id);
+  const readBook = (book: Book) => { setSelectedBook(book); setActive('View Books'); };
 
   const nav = [
     "Bookshelf",
@@ -271,7 +247,8 @@ function TayariJeetKi() {
             </p>
           </div>
           <div className="flex items-center gap-2 text-sm text-slate-300">
-            <Search size={16} /> <span className="hidden sm:inline">student01</span>
+            <User size={16} /><span className="hidden max-w-48 truncate sm:inline">{profile?.display_name || user.email || 'Student'}{profile?.student_id ? ` · ${profile.student_id}` : ''}</span>
+            <div className="study-library"><Button variant="outline" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) setSignoutError('Unable to sign out. Please retry.'); }}>Sign out</Button></div>
           </div>
         </div>
       </header>
@@ -294,8 +271,9 @@ function TayariJeetKi() {
         </aside>
 
         <main className="min-w-0 space-y-5">
+          {signoutError && <p role="alert">{signoutError}</p>}
           {active === "Bookshelf" && (
-            <StudyLibrary materials={preloadedBooks} subjects={subjects} onRead={(book) => { setSelectedBook(book); setActive("View Books"); }} />
+            <StudyLibrary materials={preloadedBooks} subjects={subjects} onRead={readBook} />
           )}
 
           {active === "View Books" && selectedBook && (
@@ -335,17 +313,7 @@ function TayariJeetKi() {
                     </span>
                   ))}
                 </div>
-                <StudyMaterialReader key={selectedBook.id} material={selectedBook} />
-                <div className="mt-5">
-                  <p className="text-sm text-orange-300 flex items-center gap-2 mb-2">
-                    <Highlighter size={14} /> My Highlight Note
-                  </p>
-                  <textarea
-                    value={highlight}
-                    onChange={(e) => setHighlight(e.target.value)}
-                    className="w-full min-h-24 bg-black/30 rounded-xl p-3 outline-none border border-orange-400/20"
-                  />
-                </div>
+                <StudentMaterial key={selectedBook.id} material={selectedBook} userId={user.id} {...(selectedRecord ? { record: selectedRecord } : {})} refresh={records.refresh} />
                 {selectedQuestions.length > 0 && (
                   <div className="mt-5">
                     <p className="text-sm text-cyan-300 mb-2">Related questions</p>
@@ -443,84 +411,13 @@ function TayariJeetKi() {
             </Panel>
           )}
 
-          {active === "Appear Mock Test" && (
-            <Panel title="Appear for Mock Test" icon={<Timer />}>
-              <div className="flex items-center gap-3 mb-4 text-sm text-slate-300">
-                <Timer size={18} /> Time: 20 minutes <span>•</span> Topic: {topic}
-              </div>
-              <div className="space-y-4">
-                {generated.slice(0, 5).map((g, i) => (
-                  <div
-                    key={i}
-                    className="p-4 bg-[#11182b] rounded-2xl border border-cyan-400/10"
-                  >
-                    <p className="font-semibold mb-3">
-                      Q{i + 1}. {g.q || g.front}
-                    </p>
-                    <input
-                      className="w-full bg-black/30 border border-cyan-400/20 rounded-xl p-3 outline-none"
-                      placeholder="Type answer here"
-                      onChange={(e) =>
-                        setAnswers({ ...answers, [i]: e.target.value.length > 3 })
-                      }
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 p-4 rounded-2xl bg-orange-500/10 border border-orange-400/30">
-                Current attempted score indicator: {score} / {generated.slice(0, 5).length}
-              </div>
-            </Panel>
-          )}
+          {active === "Appear Mock Test" && <StudentQuiz refresh={records.refresh} />}
 
-          {active === "My Dashboard" && (
-            <section className="space-y-5">
-              <div className="grid md:grid-cols-4 gap-4">
-                <Stat icon={<BookOpen />} label="Books in Bookshelf" value={String(preloadedBooks.length)} />
-                <Stat icon={<Brain />} label="Questions Bank" value={String(questionBank.length)} />
-                <Stat icon={<ClipboardCheck />} label="Mock Tests Created" value="4" />
-                <Stat icon={<Trophy />} label="Best Score" value="82%" />
-              </div>
-              <Panel title="Performance Trends" icon={<BarChart3 />}>
-                <div className="grid grid-cols-5 gap-3 items-end h-56">
-                  {[35, 55, 48, 72, 82].map((v, i) => (
-                    <div key={i} className="flex flex-col justify-end h-full">
-                      <div
-                        className="rounded-t-xl bg-gradient-to-t from-orange-500 to-cyan-400"
-                        style={{ height: `${v}%` }}
-                      ></div>
-                      <p className="text-xs text-center mt-2 text-slate-400">Test {i + 1}</p>
-                    </div>
-                  ))}
-                </div>
-              </Panel>
-              <Panel title="Report Table" icon={<FileText />}>
-                <table className="w-full text-sm">
-                  <thead className="text-left text-cyan-300">
-                    <tr>
-                      <th className="p-3">Area</th>
-                      <th className="p-3">Count</th>
-                      <th className="p-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      ["Books read", 3, "Active"],
-                      ["Flash cards", 3, "Ready"],
-                      ["Mock tests appeared", 2, "In progress"],
-                      ["Revision notes", 1, "Saved"],
-                    ].map((r, i) => (
-                      <tr key={i} className="border-t border-cyan-400/10">
-                        <td className="p-3">{r[0]}</td>
-                        <td className="p-3">{r[1]}</td>
-                        <td className="p-3 text-orange-300">{r[2]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </Panel>
-            </section>
-          )}
+          {active === "My Dashboard" && <>
+            <StudentProfile userId={user.id} initialName={profile?.display_name ?? ''} initialId={profile?.student_id ?? ''} refresh={records.refresh} />
+            <StudentDashboard materials={materials} attempts={attempts} books={preloadedBooks} onRead={readBook} />
+          </>}
+
         </main>
       </div>
     </div>

@@ -4,3 +4,7 @@
 - Keep the study library as a focused bookshelf component; bundled notes are read-only content and must not imply persistent user uploads.
 - Store imported originals and page previews as asset pointers; keep full extracted slide/page text separate from their catalog metadata so reading never truncates long presentations.
 - Render imported documents with the dedicated paginated reader, preserving PDF page images and original-file downloads rather than treating presentations as generated notes.
+- Keep student identity in the root student-session provider and scope query keys to the authenticated UUID; this prevents records leaking across sign-in changes.
+- Store per-material progress and notes in student_materials, profiles in profiles, and submitted scores in quiz_attempts with owner-only RLS; browser storage is not durable student data.
+- Grade the fixed fundamentals quiz through an authenticated server function and matching database score policy; clients cannot persist fabricated scores.
+- Keep reading position controlled by StudentMaterial and serialize partial saved-record writes; page changes must not erase notes or completion state.
