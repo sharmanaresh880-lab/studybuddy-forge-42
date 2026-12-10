@@ -21,7 +21,7 @@
 - [x] Add English and India's 22 scheduled languages to practice and test generation.
 - [x] Replace placeholder test creation with saved manual-based generation for the four robotics topics.
 - [x] Verify 100 Tamil questions generated through AI Gateway, read back from the question bank and downloaded.
-- [ ] Translate portal labels, catalog metadata and fixed quiz questions; preserve original manuals and student-entered data.
+- [x] Translate portal labels, catalog metadata and fixed quiz questions; verified Tamil translation, unchanged 4/4 scoring and mobile layout; preserve original manuals and student-entered data.
 
 # Accessible study audio
 
