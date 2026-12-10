@@ -31,6 +31,7 @@ import { ManualQuestionBank } from '@/components/student/manual-question-bank';
 import { StudentProfile } from '@/components/student/student-profile';
 import { useStudentRecords } from '@/components/student/use-student-records';
 import { roboticsMaterials, roboticsSubjects } from "@/lib/robotics-materials";
+import { mockTestTopics } from '@/lib/student-quiz';
 import { downloadStudyMaterial, type StudyMaterial as Book } from "@/lib/study-materials";
 
 export const Route = createFileRoute("/")({
@@ -117,7 +118,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
   const [active, setActive] = useState("Bookshelf");
   const [selectedBook, setSelectedBook] = useState<Book | undefined>(preloadedBooks[0]);
   const [sourcePage, setSourcePage] = useState<number | undefined>();
-  const [topic, setTopic] = useState("Industrial Robotics");
+  const [topic, setTopic] = useState<string>(mockTestTopics[0]);
   const [language, setLanguage] = useState("English");
   const [count, setCount] = useState<number | string>(5);
   const [mode, setMode] = useState("MCQ");
@@ -266,7 +267,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
           {active === "Create Mock Test" && (
             <Panel title="Create Mock Test On The Spot" icon={<ClipboardCheck />}>
               <div className="grid md:grid-cols-3 gap-4">
-                <Field label="Mock Test Topic" value={topic} onChange={setTopic} />
+                <SelectField label="Mock Test Topic" value={topic} onChange={setTopic} options={[...mockTestTopics]} />
                 <SelectField
                   label="Mock Test Style"
                   value={mockType}

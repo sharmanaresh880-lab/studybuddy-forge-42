@@ -27,6 +27,8 @@
 
 # Secure robotics student access
 
+- [x] Set the four mock-test topics and include welding-robot coverage with verified saved scoring.
+
 - [x] Improve sign-in and account recovery with secure auth settings.
 - [x] Verify owner-only saved data and sign-out cache clearing.
 - [x] Focus subjects and study content on industrial robots, cobots and autonomous robots.

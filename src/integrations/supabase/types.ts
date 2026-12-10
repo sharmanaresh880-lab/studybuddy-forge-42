@@ -149,6 +149,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      four_robotics_quiz_score: { Args: { answers: Json }; Returns: number }
       robotics_quiz_score: { Args: { answers: Json }; Returns: number }
       student_quiz_score: { Args: { answers: Json }; Returns: number }
     }
