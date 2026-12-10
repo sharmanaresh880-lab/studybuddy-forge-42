@@ -32,6 +32,7 @@ import { StudentProfile } from '@/components/student/student-profile';
 import { useStudentRecords } from '@/components/student/use-student-records';
 import { roboticsMaterials, roboticsSubjects } from "@/lib/robotics-materials";
 import { mockTestTopics } from '@/lib/student-quiz';
+import { PortalLanguageProvider, usePortalLanguage } from '@/components/student/portal-language';
 import { downloadStudyMaterial, type StudyMaterial as Book } from "@/lib/study-materials";
 
 export const Route = createFileRoute("/")({
@@ -108,10 +109,11 @@ function TayariJeetKi() {
   if (loading) return <div className="study-library min-h-screen bg-background p-8 text-foreground" role="status">Checking sign-in…</div>;
   if (error) return <div className="study-library min-h-screen bg-background p-8 text-foreground"><p role="alert">{error}</p><Button onClick={() => window.location.reload()}>Retry</Button></div>;
   if (!user) return <StudentLogin />;
-  return <StudentPortal key={user.id} user={user} />;
+  return <PortalLanguageProvider key={user.id}><StudentPortal user={user} /></PortalLanguageProvider>;
 }
 
 function StudentPortal({ user }: { user: StudentUser }) {
+  const {t} = usePortalLanguage();
   const records = useStudentRecords(user.id);
   const { signOut } = useStudentSession();
   const [signoutError, setSignoutError] = useState('');
@@ -157,12 +159,12 @@ function StudentPortal({ user }: { user: StudentUser }) {
               Tayari Jeet Ki
             </h1>
             <p className="text-xs text-slate-400">
-              Bookshelf • Question Bank • Flash Cards • Mock Test • Reports
+              {t('Bookshelf')} • {t('Question Bank')} • {t('Create Mock Test')} • {t('My Dashboard')}
             </p>
           </div>
           <div className="flex items-center gap-2 text-sm text-slate-300">
             <User size={16} /><span className="hidden max-w-48 truncate sm:inline">{profile?.display_name || user.email || 'Student'}{profile?.student_id ? ` · ${profile.student_id}` : ''}</span>
-            <div className="study-library"><Button variant="outline" onClick={async () => { try { await signOut(); } catch { setSignoutError('Unable to sign out. Please retry.'); } }}>Sign out</Button></div>
+            <div className="study-library"><Button variant="outline" onClick={async () => { try { await signOut(); } catch { setSignoutError('Unable to sign out. Please retry.'); } }}>{t('Sign out')}</Button></div>
           </div>
         </div>
       </header>
@@ -179,7 +181,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
                   : "hover:bg-cyan-400/10 text-slate-300"
               }`}
             >
-              {item}
+              {t(item)}
             </button>
           ))}
         </aside>
@@ -192,7 +194,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
 
           {active === "View Books" && selectedBook && (
             <section className="grid xl:grid-cols-[260px_minmax(0,1fr)] gap-5">
-              <Panel title="Books" icon={<BookOpen />}>
+              <Panel title={t('Books')} icon={<BookOpen />}>
                 <div className="max-h-96 space-y-2 overflow-y-auto">
                   {preloadedBooks.map((book) => (
                     <button
@@ -204,17 +206,17 @@ function StudentPortal({ user }: { user: StudentUser }) {
                           : "border-cyan-400/10 bg-[#11182b]"
                       }`}
                     >
-                      <p className="font-semibold text-sm">{book.title}</p>
+                      <p className="font-semibold text-sm">{t(book.title)}</p>
                       <p className="text-xs text-slate-400 mt-1">
-                        {book.subject} • {book.type}
+                        {t(book.subject)} • {book.type}
                       </p>
                     </button>
                   ))}
                 </div>
               </Panel>
-              <Panel title={selectedBook.title} icon={<Eye />}>
+              <Panel title={t(selectedBook.title)} icon={<Eye />}>
                 <div className="study-library mb-4 flex flex-wrap gap-2">
-                  <Button variant="outline" onClick={() => setActive("Bookshelf")}><BookOpen /> Back to materials</Button>
+                  <Button variant="outline" onClick={() => setActive("Bookshelf")}><BookOpen /> {t('Back to materials')}</Button>
                   {!selectedBook.originalFile && <Button onClick={() => downloadStudyMaterial(selectedBook)}><Download /> Download notes</Button>}
                 </div>
                 <div className="flex flex-wrap gap-2 mb-4">
@@ -230,7 +232,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
                 <StudentMaterial key={`${selectedBook.id}-${sourcePage ?? "saved"}`} material={selectedBook} {...(sourcePage ? { initialPage: sourcePage } : {})} userId={user.id} {...(selectedRecord ? { record: selectedRecord } : {})} refresh={records.refresh} />
                 {selectedQuestions.length > 0 && (
                   <div className="mt-5">
-                    <p className="text-sm text-cyan-300 mb-2">Related questions</p>
+                    <p className="text-sm text-cyan-300 mb-2">{t('Related questions')}</p>
                     <ul className="text-sm space-y-1 text-slate-300 list-disc pl-5">
                       {selectedQuestions.map((q, i) => (
                         <li key={i}>{q.q}</li>
@@ -246,7 +248,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
 
           {active === "Question Bank" && <>
             <ManualQuestionBank userId={user.id} manuals={roboticsMaterials} view="bank" onBank={() => setActive('Question Bank')} onRead={readBook} />
-            <Panel title="Read Question Bank" icon={<FileText />}>
+            <Panel title={t('Read Question Bank')} icon={<FileText />}>
               <div className="grid md:grid-cols-3 gap-4">
                 {questionBank.map((q, i) => (
                   <Card
@@ -255,8 +257,8 @@ function StudentPortal({ user }: { user: StudentUser }) {
                   >
                     <CardContent className="p-4">
                       <p className="text-xs text-orange-300 mb-2">{q.type}</p>
-                      <p className="font-semibold mb-2">{q.q}</p>
-                      <p className="text-sm text-slate-300">{q.answer}</p>
+                      <p className="font-semibold mb-2">{t(q.q)}</p>
+                      <p className="text-sm text-slate-300">{t(q.answer)}</p>
                     </CardContent>
                   </Card>
                 ))}
@@ -264,39 +266,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
             </Panel>
           </>}
 
-          {active === "Create Mock Test" && (
-            <Panel title="Create Mock Test On The Spot" icon={<ClipboardCheck />}>
-              <div className="grid md:grid-cols-3 gap-4">
-                <SelectField label="Mock Test Topic" value={topic} onChange={setTopic} options={[...mockTestTopics]} />
-                <SelectField
-                  label="Mock Test Style"
-                  value={mockType}
-                  onChange={setMockType}
-                  options={["MCQ", "Short Question Answer", "Long Question Answer"]}
-                />
-                <Field label="Number of Questions" value={String(count)} onChange={(v) => setCount(v)} />
-              </div>
-              <div className="mt-4 border border-dashed border-cyan-400/40 rounded-2xl p-6 text-center bg-black/20">
-                <Upload className="mx-auto text-cyan-300 mb-2" />
-                <p>Upload previous question paper: PDF / Word</p>
-              </div>
-              <Button
-                className="mt-4 bg-cyan-500 hover:bg-cyan-600"
-                onClick={() =>
-                  setGenerated(
-                    buildGeneratedItems({
-                      topic,
-                      language,
-                      count,
-                      mode: mockType.includes("MCQ") ? "MCQ" : "Q&A",
-                    }),
-                  )
-                }
-              >
-                Create Mock Test
-              </Button>
-            </Panel>
-          )}
+          {active === "Create Mock Test" && <ManualQuestionBank key="create-test" userId={user.id} manuals={roboticsMaterials} view="create-test" onBank={() => setActive('Question Bank')} onRead={readBook} />}
 
           {active === "Appear Mock Test" && <StudentQuiz refresh={records.refresh} />}
 

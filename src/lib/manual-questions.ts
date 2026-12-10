@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import type { StudyMaterial } from './study-materials';
+import { studyLanguages } from './study-languages';
 export const minimumSourcePages = 100;
 export const maximumSourcePages = 200;
 export const minimumQuestions = 100;
 export const maximumQuestions = 200;
 export const generationInput = z.object({
   id: z.string().uuid(), materialId: z.string().min(1), startPage: z.number().int().min(1), endPage: z.number().int().min(1),
-  count: z.number().int().min(minimumQuestions).max(maximumQuestions), format: z.enum(['MCQ', 'Q&A', 'Flash Card']), language: z.enum(['English', 'Hindi', 'Marathi']),
+  count: z.number().int().min(minimumQuestions).max(maximumQuestions), format: z.enum(['MCQ', 'Q&A', 'Flash Card']), language: z.enum(studyLanguages),
 }).refine(v => v.endPage - v.startPage + 1 >= minimumSourcePages && v.endPage - v.startPage + 1 <= maximumSourcePages, 'Select 100–200 consecutive pages.');
 export const practiceQuestionSchema = z.object({
   question: z.string().min(5).max(2000), answer: z.string().min(1).max(3000), options: z.array(z.string().min(1).max(500)).max(4),

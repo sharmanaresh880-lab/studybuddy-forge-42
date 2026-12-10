@@ -18,6 +18,16 @@
 
 # AI manual questions
 
+- [x] Add English and India's 22 scheduled languages to practice and test generation.
+- [x] Replace placeholder test creation with saved manual-based generation for the four robotics topics.
+- [x] Verify 100 Tamil questions generated through AI Gateway, read back from the question bank and downloaded.
+- [ ] Translate portal labels, catalog metadata and fixed quiz questions; preserve original manuals and student-entered data.
+
+# Accessible study audio
+
+- [x] Add optional microphone dictation for personal notes and read-aloud controls for questions and manual text.
+- [x] Keep visible text, keyboard operation and clear permission/unsupported states; verify audio controls with simulated browser speech (real hardware and language voice availability unverified).
+
 - [x] Require at least 100 source pages and 100 questions for new practice sets.
 - [x] Verify larger-set validation and student generation flow with 100 AI-generated questions, reload persistence and mobile checks.
 
