@@ -149,6 +149,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      robotics_quiz_score: { Args: { answers: Json }; Returns: number }
       student_quiz_score: { Args: { answers: Json }; Returns: number }
     }
     Enums: {

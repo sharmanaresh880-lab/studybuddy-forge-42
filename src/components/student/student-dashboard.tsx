@@ -4,6 +4,7 @@ import type { StudyMaterial } from '@/lib/study-materials';
 type MaterialRecord = Database['public']['Tables']['student_materials']['Row'];
 type Attempt = Database['public']['Tables']['quiz_attempts']['Row'];
 export function StudentDashboard({ materials, attempts, books, onRead }: { materials: MaterialRecord[]; attempts: Attempt[]; books: StudyMaterial[]; onRead: (book: StudyMaterial) => void }) {
+  materials = materials.filter(record => books.some(book => book.id === record.material_id));
   const best = attempts.length ? Math.max(...attempts.map(a => Math.round(a.score / a.total * 100))) : 0;
   return <section className="study-library space-y-6 text-foreground">
     <h2 className="text-xl font-bold">My Dashboard</h2>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { clampPage, scoreQuiz } from './student-quiz';
 
 test('quiz scores count correct answers rather than attempted answers', () => {
-  assert.deepEqual(scoreQuiz({ 'automation-sensor': 'Sensor', 'robot-tcp': 'wrong', 'lean-5s': '5S' }), { score: 2, total: 3 });
+  assert.deepEqual(scoreQuiz({ 'robot-tcp': 'Tool Center Point', 'cobot-safety': 'wrong', 'amr-navigation': 'An autonomous mobile robot' }), { score: 2, total: 3 });
   assert.deepEqual(scoreQuiz({}), { score: 0, total: 3 });
 });
 test('restored reading progress stays inside the material', () => {

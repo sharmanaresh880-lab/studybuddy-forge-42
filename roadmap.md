@@ -21,3 +21,10 @@
 - [x] Generate grounded practice questions from selected uploaded manual pages through AI Gateway.
 - [x] Save and display generated questions in the student question bank.
 - [x] Verify live generation, citations, and persistence.
+
+# Secure robotics student access
+
+- [x] Improve sign-in and account recovery with secure auth settings.
+- [x] Verify owner-only saved data and sign-out cache clearing.
+- [x] Focus subjects and study content on industrial robots, cobots and autonomous robots.
+- [x] Verify real student flow and privacy.

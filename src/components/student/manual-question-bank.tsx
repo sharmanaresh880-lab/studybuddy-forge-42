@@ -20,8 +20,8 @@ export function ManualQuestionBank({ userId, manuals, view, onBank, onRead }: Pr
   const [filter, setFilter] = useState('all');
   const client = useQueryClient(); const generate = useServerFn(generateManualQuestions);
   const key = ['student-records', userId, 'manual-questions'];
-  const sets = useQuery({ queryKey: key, queryFn: async () => {
-    const { data, error } = await supabase.from('manual_question_sets').select().eq('user_id', userId).order('created_at', { ascending: false }).limit(100);
+  const sets = useQuery({ queryKey: key, queryFn: async ({ signal }) => {
+    const { data, error } = await supabase.from('manual_question_sets').select().eq('user_id', userId).order('created_at', { ascending: false }).limit(100).abortSignal(signal);
     if (error) throw new Error('Unable to load your question bank.'); return data;
   }, refetchInterval: query => query.state.data?.some(s => s.status === 'generating') ? 5000 : false });
   const material = available.find(m => m.id === manualId);

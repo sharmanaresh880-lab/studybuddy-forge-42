@@ -30,8 +30,8 @@ import { StudentDashboard } from '@/components/student/student-dashboard';
 import { ManualQuestionBank } from '@/components/student/manual-question-bank';
 import { StudentProfile } from '@/components/student/student-profile';
 import { useStudentRecords } from '@/components/student/use-student-records';
-import { importedStudyMaterials } from "@/lib/imported-study-materials";
-import { additionalStudyMaterials, downloadStudyMaterial, type StudyMaterial as Book } from "@/lib/study-materials";
+import { roboticsMaterials, roboticsSubjects } from "@/lib/robotics-materials";
+import { downloadStudyMaterial, type StudyMaterial as Book } from "@/lib/study-materials";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -40,10 +40,10 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Bookshelf, question bank, flash cards, mock tests and reports for industrial training students.",
+          "Private student progress, robotics manuals and practice for industrial robots, cobots and autonomous robots.",
       },
       { property: "og:title", content: "Tayari Jeet Ki — Study Materials & Practice" },
-      { property: "og:description", content: "Read and download industrial training revision notes across 20 subjects, then practice with question banks and mock tests." },
+      { property: "og:description", content: "Study industrial robotics, cobots and autonomous robots with uploaded manuals, private notes and saved quiz scores." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -51,92 +51,8 @@ export const Route = createFileRoute("/")({
   component: TayariJeetKi,
 });
 
-const subjects = [
-  "Industrial Automation Basics",
-  "Advanced PLC Programming",
-  "CNC Machine Operations",
-  "Robotics in Manufacturing",
-  "Lean Manufacturing",
-  "Six Sigma Green Belt",
-  "Industrial IoT",
-  "Process Control Systems",
-  "Hydraulics & Pneumatics",
-  "Quality Control Tools",
-  "Electrical Maintenance",
-  "Mechanical Design Basics",
-  "Advanced Welding Techniques",
-  "Supply Chain in Manufacturing",
-  "Production Planning",
-  "Instrumentation Engineering",
-  "Industrial Safety",
-  "Maintenance Planning",
-  "SCADA Systems",
-  "Additive Manufacturing",
-];
-
-
-
-const preloadedBooks: Book[] = [
-  ...importedStudyMaterials,
-  {
-    id: "pdf-001",
-    subject: "Industrial Automation Basics",
-    type: "Notes",
-    title: "Book 1: Industrial Automation Basics",
-    author: "Tayari Jeet Ki Repository",
-    pages: 42,
-    tags: ["Sensors", "Actuators", "PLC", "Control Logic"],
-    content: `Industrial Automation Basics
-
-Automation means using control systems, sensors, actuators, drives, PLCs, HMIs and industrial networks to operate machines with minimum manual intervention. A typical automated system has input devices, a controller, output devices and safety devices.
-
-Important topics:
-1. Sensor selection based on object type, range and environment.
-2. Actuator selection based on force, speed and motion requirement.
-3. PLC scan cycle: read inputs, execute logic, update outputs.
-4. Safety interlocks for emergency stop, guard door and overload protection.
-5. Basic troubleshooting using signal tracing and sequence verification.`,
-  },
-  {
-    id: "pdf-002",
-    subject: "Robotics in Manufacturing",
-    type: "Notes",
-    title: "Book 2: Robotics in Manufacturing",
-    author: "Tayari Jeet Ki Repository",
-    pages: 55,
-    tags: ["Robot", "Cobot", "TCP", "Safety", "Applications"],
-    content: `Robotics in Manufacturing
-
-Industrial robots are programmable machines used for welding, material handling, machine tending, palletizing, painting and inspection. Cobots are collaborative robots designed to work near humans when the application risk assessment permits it.
-
-Important topics:
-1. Robot axes, payload, reach and repeatability.
-2. Tool Center Point setup for accurate teaching.
-3. Work envelope and restricted zones.
-4. Common applications: pick and place, palletizing, welding and gluing.
-5. Safety: risk assessment, speed limits, emergency stop and protective devices.`,
-  },
-  {
-    id: "pdf-003",
-    subject: "Lean Manufacturing",
-    type: "Notes",
-    title: "Book 3: Lean Manufacturing Quick Guide",
-    author: "Tayari Jeet Ki Repository",
-    pages: 36,
-    tags: ["5S", "Kaizen", "Waste", "Value Stream"],
-    content: `Lean Manufacturing Quick Guide
-
-Lean manufacturing focuses on improving value and reducing waste. The main aim is to deliver the right product, at the right time, with minimum waste and stable quality.
-
-Important topics:
-1. Seven wastes: overproduction, waiting, transport, over-processing, inventory, motion and defects.
-2. 5S: sort, set in order, shine, standardize and sustain.
-3. Kaizen means continuous improvement.
-4. Value stream mapping helps identify value-added and non-value-added steps.
-5. Standard work improves consistency and training quality.`,
-  },
-  ...additionalStudyMaterials,
-];
+const subjects = roboticsSubjects;
+const preloadedBooks: Book[] = roboticsMaterials;
 
 type Question = {
   bookId: string;
@@ -147,15 +63,9 @@ type Question = {
 };
 
 const questionBank: Question[] = [
-  { bookId: "pdf-001", type: "MCQ", q: "Which device reads field conditions in an automation system?", options: ["Sensor", "Actuator", "Relay output", "Motor"], answer: "Sensor" },
-  { bookId: "pdf-001", type: "Q&A", q: "What is a PLC scan cycle?", answer: "A PLC scan cycle reads inputs, executes the program logic, and updates outputs repeatedly." },
-  { bookId: "pdf-001", type: "Flash Card", q: "PLC", answer: "Programmable Logic Controller used to control machines and automation sequences." },
-  { bookId: "pdf-002", type: "MCQ", q: "What is TCP in robot programming?", options: ["Tool Center Point", "Total Control Program", "Torque Control Path", "Tool Current Position"], answer: "Tool Center Point" },
-  { bookId: "pdf-002", type: "Q&A", q: "Why is robot risk assessment required?", answer: "It identifies hazards, estimates risk, and defines control measures before operating the robot cell." },
-  { bookId: "pdf-002", type: "Flash Card", q: "Repeatability", answer: "The robot's ability to return to the same position again and again." },
-  { bookId: "pdf-003", type: "MCQ", q: "Which Lean method focuses on workplace organization?", options: ["5S", "TCP", "SCADA", "PID"], answer: "5S" },
-  { bookId: "pdf-003", type: "Q&A", q: "What is Kaizen?", answer: "Kaizen is continuous improvement through small, regular improvements in process and work methods." },
-  { bookId: "pdf-003", type: "Flash Card", q: "Seven Wastes", answer: "Overproduction, waiting, transport, over-processing, inventory, motion and defects." },
+  { bookId: 'uploaded-irc5', type: 'MCQ', q: 'What is TCP in robot programming?', options: ['Tool Center Point', 'Total Control Program', 'Torque Control Path', 'Tool Current Position'], answer: 'Tool Center Point' },
+  { bookId: 'uploaded-cobot-handbook', type: 'Q&A', q: 'Why is a cobot application risk assessment required?', answer: 'It identifies application hazards and determines protective measures before collaborative operation.' },
+  { bookId: 'uploaded-amr-assessment', type: 'Flash Card', q: 'AMR', answer: 'Autonomous Mobile Robot: a mobile robot that navigates its environment.' },
 ];
 
 type GenItem = { q?: string; front?: string; answer?: string; back?: string; options?: string[] };
@@ -171,7 +81,7 @@ function buildGeneratedItems({
   count: number | string;
   mode: string;
 }): GenItem[] {
-  const baseTopic = topic || "Industrial Automation";
+  const baseTopic = topic || "Industrial Robotics";
   return Array.from({ length: Number(count || 5) }, (_, i) => {
     const n = i + 1;
     if (mode === "Flash Card")
@@ -202,11 +112,12 @@ function TayariJeetKi() {
 
 function StudentPortal({ user }: { user: StudentUser }) {
   const records = useStudentRecords(user.id);
+  const { signOut } = useStudentSession();
   const [signoutError, setSignoutError] = useState('');
   const [active, setActive] = useState("Bookshelf");
   const [selectedBook, setSelectedBook] = useState<Book | undefined>(preloadedBooks[0]);
   const [sourcePage, setSourcePage] = useState<number | undefined>();
-  const [topic, setTopic] = useState("Robotics in Manufacturing");
+  const [topic, setTopic] = useState("Industrial Robotics");
   const [language, setLanguage] = useState("English");
   const [count, setCount] = useState<number | string>(5);
   const [mode, setMode] = useState("MCQ");
@@ -221,7 +132,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
     [selectedBook],
   );
   if (records.isPending) return <div className="study-library min-h-screen bg-background p-8 text-foreground" role="status">Loading your study records…</div>;
-  if (records.isError || !records.data) return <div className="study-library min-h-screen bg-background p-8 text-foreground"><p role="alert">Unable to load your saved records.</p><Button onClick={() => void records.refetch()}>Retry</Button><Button variant="outline" onClick={() => void supabase.auth.signOut()}>Sign out</Button></div>;
+  if (records.isError || !records.data) return <div className="study-library min-h-screen bg-background p-8 text-foreground"><p role="alert">Unable to load your saved records.</p><Button onClick={() => void records.refetch()}>Retry</Button><Button variant="outline" onClick={() => void signOut()}>Sign out</Button></div>;
   const { materials, attempts, profile } = records.data;
   const selectedRecord = materials.find(m => m.material_id === selectedBook?.id);
   const readBook = (book: Book, page?: number) => { setSourcePage(page); setSelectedBook(book); setActive('View Books'); };
@@ -250,7 +161,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
           </div>
           <div className="flex items-center gap-2 text-sm text-slate-300">
             <User size={16} /><span className="hidden max-w-48 truncate sm:inline">{profile?.display_name || user.email || 'Student'}{profile?.student_id ? ` · ${profile.student_id}` : ''}</span>
-            <div className="study-library"><Button variant="outline" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) setSignoutError('Unable to sign out. Please retry.'); }}>Sign out</Button></div>
+            <div className="study-library"><Button variant="outline" onClick={async () => { try { await signOut(); } catch { setSignoutError('Unable to sign out. Please retry.'); } }}>Sign out</Button></div>
           </div>
         </div>
       </header>
@@ -330,10 +241,10 @@ function StudentPortal({ user }: { user: StudentUser }) {
             </section>
           )}
 
-          {active === "Build Question Bank" && <ManualQuestionBank userId={user.id} manuals={importedStudyMaterials} view="generate" onBank={() => setActive('Question Bank')} onRead={readBook} />}
+          {active === "Build Question Bank" && <ManualQuestionBank userId={user.id} manuals={roboticsMaterials} view="generate" onBank={() => setActive('Question Bank')} onRead={readBook} />}
 
           {active === "Question Bank" && <>
-            <ManualQuestionBank userId={user.id} manuals={importedStudyMaterials} view="bank" onBank={() => setActive('Question Bank')} onRead={readBook} />
+            <ManualQuestionBank userId={user.id} manuals={roboticsMaterials} view="bank" onBank={() => setActive('Question Bank')} onRead={readBook} />
             <Panel title="Read Question Bank" icon={<FileText />}>
               <div className="grid md:grid-cols-3 gap-4">
                 {questionBank.map((q, i) => (
