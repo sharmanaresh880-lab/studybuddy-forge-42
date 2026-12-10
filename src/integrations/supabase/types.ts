@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      manual_question_sets: {
+        Row: {
+          created_at: string
+          end_page: number
+          error_message: string
+          format: string
+          id: string
+          language: string
+          material_id: string
+          material_title: string
+          questions: NonNullable<Json>
+          requested_count: number
+          start_page: number
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_page: number
+          error_message?: string
+          format: string
+          id: string
+          language: string
+          material_id: string
+          material_title: string
+          questions?: NonNullable<Json>
+          requested_count: number
+          start_page: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          end_page?: number
+          error_message?: string
+          format?: string
+          id?: string
+          language?: string
+          material_id?: string
+          material_title?: string
+          questions?: NonNullable<Json>
+          requested_count?: number
+          start_page?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           display_name: string

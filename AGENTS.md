@@ -8,3 +8,6 @@
 - Store per-material progress and notes in student_materials, profiles in profiles, and submitted scores in quiz_attempts with owner-only RLS; browser storage is not durable student data.
 - Grade the fixed fundamentals quiz through an authenticated server function and matching database score policy; clients cannot persist fabricated scores.
 - Keep reading position controlled by StudentMaterial and serialize partial saved-record writes; page changes must not erase notes or completion state.
+
+- Generate manual practice sets only through an authenticated AI Gateway server function using bundled source pages; validate exact source quotes before saving owner-scoped sets.
+- Persist generation IDs and active status before inference, consume the SDK stream once, and never automatically replay uncertain AI outcomes; duplicate requests must read the saved job.

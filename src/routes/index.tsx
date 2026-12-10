@@ -27,6 +27,7 @@ import { StudentLogin } from '@/components/student/student-login';
 import { StudentMaterial } from '@/components/student/student-material';
 import { StudentQuiz } from '@/components/student/student-quiz';
 import { StudentDashboard } from '@/components/student/student-dashboard';
+import { ManualQuestionBank } from '@/components/student/manual-question-bank';
 import { StudentProfile } from '@/components/student/student-profile';
 import { useStudentRecords } from '@/components/student/use-student-records';
 import { importedStudyMaterials } from "@/lib/imported-study-materials";
@@ -204,6 +205,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
   const [signoutError, setSignoutError] = useState('');
   const [active, setActive] = useState("Bookshelf");
   const [selectedBook, setSelectedBook] = useState<Book | undefined>(preloadedBooks[0]);
+  const [sourcePage, setSourcePage] = useState<number | undefined>();
   const [topic, setTopic] = useState("Robotics in Manufacturing");
   const [language, setLanguage] = useState("English");
   const [count, setCount] = useState<number | string>(5);
@@ -222,7 +224,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
   if (records.isError || !records.data) return <div className="study-library min-h-screen bg-background p-8 text-foreground"><p role="alert">Unable to load your saved records.</p><Button onClick={() => void records.refetch()}>Retry</Button><Button variant="outline" onClick={() => void supabase.auth.signOut()}>Sign out</Button></div>;
   const { materials, attempts, profile } = records.data;
   const selectedRecord = materials.find(m => m.material_id === selectedBook?.id);
-  const readBook = (book: Book) => { setSelectedBook(book); setActive('View Books'); };
+  const readBook = (book: Book, page?: number) => { setSourcePage(page); setSelectedBook(book); setActive('View Books'); };
 
   const nav = [
     "Bookshelf",
@@ -283,7 +285,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
                   {preloadedBooks.map((book) => (
                     <button
                       key={book.id}
-                      onClick={() => setSelectedBook(book)}
+                      onClick={() => { setSourcePage(undefined); setSelectedBook(book); }}
                       className={`w-full text-left p-4 rounded-xl border transition-colors ${
                         selectedBook.id === book.id
                           ? "border-orange-400 bg-orange-500/10"
@@ -313,7 +315,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
                     </span>
                   ))}
                 </div>
-                <StudentMaterial key={selectedBook.id} material={selectedBook} userId={user.id} {...(selectedRecord ? { record: selectedRecord } : {})} refresh={records.refresh} />
+                <StudentMaterial key={`${selectedBook.id}-${sourcePage ?? "saved"}`} material={selectedBook} {...(sourcePage ? { initialPage: sourcePage } : {})} userId={user.id} {...(selectedRecord ? { record: selectedRecord } : {})} refresh={records.refresh} />
                 {selectedQuestions.length > 0 && (
                   <div className="mt-5">
                     <p className="text-sm text-cyan-300 mb-2">Related questions</p>
@@ -328,37 +330,10 @@ function StudentPortal({ user }: { user: StudentUser }) {
             </section>
           )}
 
-          {active === "Build Question Bank" && (
-            <Panel title="Generate Questions, Answers and Flash Cards" icon={<Brain />}>
-              <div className="grid md:grid-cols-4 gap-4">
-                <Field label="Topic / Book Section" value={topic} onChange={setTopic} />
-                <SelectField
-                  label="Language"
-                  value={language}
-                  onChange={setLanguage}
-                  options={["English", "Hindi", "Marathi"]}
-                />
-                <SelectField
-                  label="Format"
-                  value={mode}
-                  onChange={setMode}
-                  options={["MCQ", "Q&A", "Flash Card"]}
-                />
-                <Field label="Number" value={String(count)} onChange={(v) => setCount(v)} />
-              </div>
-              <Button
-                className="mt-4 bg-orange-500 hover:bg-orange-600"
-                onClick={() =>
-                  setGenerated(buildGeneratedItems({ topic, language, count, mode }))
-                }
-              >
-                Generate Bank
-              </Button>
-              <GeneratedList generated={generated} mode={mode} />
-            </Panel>
-          )}
+          {active === "Build Question Bank" && <ManualQuestionBank userId={user.id} manuals={importedStudyMaterials} view="generate" onBank={() => setActive('Question Bank')} onRead={readBook} />}
 
-          {active === "Question Bank" && (
+          {active === "Question Bank" && <>
+            <ManualQuestionBank userId={user.id} manuals={importedStudyMaterials} view="bank" onBank={() => setActive('Question Bank')} onRead={readBook} />
             <Panel title="Read Question Bank" icon={<FileText />}>
               <div className="grid md:grid-cols-3 gap-4">
                 {questionBank.map((q, i) => (
@@ -375,7 +350,7 @@ function StudentPortal({ user }: { user: StudentUser }) {
                 ))}
               </div>
             </Panel>
-          )}
+          </>}
 
           {active === "Create Mock Test" && (
             <Panel title="Create Mock Test On The Spot" icon={<ClipboardCheck />}>

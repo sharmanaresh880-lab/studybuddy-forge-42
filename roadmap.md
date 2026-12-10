@@ -15,3 +15,9 @@
 - [x] Test persistence, privacy, and returning-student flow.
 
 - [x] Include editable student name and student ID profiles.
+
+# AI manual questions
+
+- [x] Generate grounded practice questions from selected uploaded manual pages through AI Gateway.
+- [x] Save and display generated questions in the student question bank.
+- [x] Verify live generation, citations, and persistence.

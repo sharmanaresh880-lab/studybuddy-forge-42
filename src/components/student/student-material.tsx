@@ -7,8 +7,8 @@ import type { Database } from '@/integrations/supabase/types';
 import type { StudyMaterial } from '@/lib/study-materials';
 import { clampPage } from '@/lib/student-quiz';
 type MaterialRecord = Database['public']['Tables']['student_materials']['Row'];
-export function StudentMaterial({ material, userId, record, refresh }: { material: StudyMaterial; userId: string; record?: MaterialRecord; refresh: () => Promise<void> }) {
-  const [page, setPage] = useState(clampPage(record?.page_index ?? 0, material.sections?.length ?? 1));
+export function StudentMaterial({ material, userId, record, refresh, initialPage }: { material: StudyMaterial; userId: string; record?: MaterialRecord; initialPage?: number; refresh: () => Promise<void> }) {
+  const [page, setPage] = useState(clampPage(initialPage ? initialPage - 1 : record?.page_index ?? 0, material.sections?.length ?? 1));
   const [note, setNote] = useState(record?.note ?? '');
   const [completed, setCompleted] = useState(record?.completed ?? false);
   const [message, setMessage] = useState('');
