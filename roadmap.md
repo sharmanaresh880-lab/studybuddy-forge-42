@@ -47,3 +47,9 @@
 # Publish updated robotics portal
 
 - [x] Complete pre-publication security checks for the updated library and secure student sign-in.
+
+# Free student study access
+
+- [x] Remove Lovable platform sign-in and clarify free student access.
+- [x] Replace paid AI test creation and translation with source-based exercises and bundled labels.
+- [x] Verify 100-question creation, saved question bank, downloads and language changes without AI calls.

@@ -64,6 +64,7 @@ export function ManualQuestionBank({ userId, manuals, view, onBank, onRead }: Pr
           <label className="text-sm">{t('Format')}<select className={inputClass} value={format} onChange={e => { const v=e.target.value; if(v==='MCQ'||v==='Q&A'||v==='Flash Card') setFormat(v); setRequestId(null); }}>{['MCQ','Q&A','Flash Card'].map(v => <option key={v}>{v}</option>)}</select></label>
           <label className="text-sm">{t('Language')}<select className={inputClass} value={language} onChange={e => { const v=e.target.value; if(isStudyLanguage(v)) setLanguage(v); setRequestId(null); }}>{studyLanguages.map(v => <option key={v} value={v}>{languageLabels[v]}</option>)}</select></label>
         </div>
+        <p className="text-sm text-muted-foreground">Free source-based practice · No credits required. Prompts use your selected language; excerpts and answers stay in the manual’s original language.</p>
         <p className="text-sm text-muted-foreground">{maxPage} pages / slides · {t('Minimum 100 source pages and 100 questions')}</p>
         {eligible.length === 0 && <p role="alert">Add a {view==='create-test' ? topic : ''} manual with at least 100 pages to generate a practice set.</p>}
         <Button disabled={!valid}><Sparkles />{busy ? t('Generating…') : requestId ? t('Check generation') : view==='create-test' ? t('Create Mock Test') : t('Generate practice questions')}</Button>
